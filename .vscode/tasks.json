@@ -1,0 +1,597 @@
+{
+    "version":  "2.0.0",
+    "tasks":  [
+                  {
+                      "label":  "TrafficMind: create build directory",
+                      "type":  "process",
+                      "command":  "C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe",
+                      "args":  [
+                                   "-NoProfile",
+                                   "-Command",
+                                   "New-Item -ItemType Directory -Force -Path \u0027${workspaceFolder}/build\u0027 | Out-Null"
+                               ],
+                      "problemMatcher":  [
+
+                                         ]
+                  },
+                  {
+                      "label":  "TrafficMind: build",
+                      "type":  "process",
+                      "command":  "C:/msys64/ucrt64/bin/g++.exe",
+                      "args":  [
+                                   "-std=c++11",
+                                   "-Wall",
+                                   "-Wextra",
+                                   "-Wpedantic",
+                                   "-g",
+                                   "-O0",
+                                   "${workspaceFolder}/main.cpp",
+                                   "${workspaceFolder}/demo/Demonstrations.cpp",
+                                   "${workspaceFolder}/demo/TrafficSimulationDemo.cpp",
+                                   "${workspaceFolder}/dsa/LinkedQueue.cpp",
+                                   "${workspaceFolder}/dsa/EmergencyPriorityQueue.cpp",
+                                   "${workspaceFolder}/dsa/TrafficActionStack.cpp",
+                                   "${workspaceFolder}/dsa/VehicleHashTable.cpp",
+                                   "${workspaceFolder}/dsa/RoadGraph.cpp",
+                                   "${workspaceFolder}/engine/EmergencyManager.cpp",
+                                   "${workspaceFolder}/engine/Intersection.cpp",
+                                   "${workspaceFolder}/engine/Lane.cpp",
+                                   "${workspaceFolder}/engine/SignalController.cpp",
+                                   "${workspaceFolder}/engine/TrafficEngine.cpp",
+                                   "${workspaceFolder}/engine/Vehicle.cpp",
+                                   "-o",
+                                   "${workspaceFolder}/build/trafficmind.exe"
+                               ],
+                      "options":  {
+                                      "cwd":  "${workspaceFolder}",
+                                      "env":  {
+                                                  "PATH":  "C:\\msys64\\ucrt64\\bin;${env:PATH}"
+                                              }
+                                  },
+                      "dependsOn":  "TrafficMind: create build directory",
+                      "group":  {
+                                    "kind":  "build",
+                                    "isDefault":  true
+                                },
+                      "problemMatcher":  [
+                                             "$gcc"
+                                         ]
+                  },
+                  {
+                      "label":  "TrafficMind: build and run",
+                      "type":  "process",
+                      "command":  "${workspaceFolder}/build/trafficmind.exe",
+                      "options":  {
+                                      "cwd":  "${workspaceFolder}",
+                                      "env":  {
+                                                  "PATH":  "C:\\msys64\\ucrt64\\bin;${env:PATH}"
+                                              }
+                                  },
+                      "dependsOn":  "TrafficMind: build",
+                      "problemMatcher":  [
+
+                                         ],
+                      "presentation":  {
+                                           "reveal":  "always",
+                                           "panel":  "dedicated",
+                                           "focus":  true,
+                                           "clear":  true
+                                       }
+                  },
+                  {
+                      "label":  "TrafficMind: build and run all demos",
+                      "type":  "process",
+                      "command":  "${workspaceFolder}/build/trafficmind.exe",
+                      "args":  [
+                                   "--all"
+                               ],
+                      "options":  {
+                                      "cwd":  "${workspaceFolder}",
+                                      "env":  {
+                                                  "PATH":  "C:\\msys64\\ucrt64\\bin;${env:PATH}"
+                                              }
+                                  },
+                      "dependsOn":  "TrafficMind: build",
+                      "problemMatcher":  [
+
+                                         ],
+                      "presentation":  {
+                                           "reveal":  "always",
+                                           "panel":  "dedicated",
+                                           "clear":  true
+                                       }
+                  },
+                  {
+                      "label":  "TrafficMind: build test vehicle",
+                      "type":  "process",
+                      "command":  "C:/msys64/ucrt64/bin/g++.exe",
+                      "args":  [
+                                   "-std=c++11",
+                                   "-Wall",
+                                   "-Wextra",
+                                   "-Wpedantic",
+                                   "-g",
+                                   "-O0",
+                                   "${workspaceFolder}/tests/TestVehicle.cpp",
+                                   "${workspaceFolder}/tests/TestHelper.cpp",
+                                   "${workspaceFolder}/engine/Vehicle.cpp",
+                                   "-o",
+                                   "${workspaceFolder}/build/test_vehicle.exe"
+                               ],
+                      "options":  {
+                                      "cwd":  "${workspaceFolder}",
+                                      "env":  {
+                                                  "PATH":  "C:\\msys64\\ucrt64\\bin;${env:PATH}"
+                                              }
+                                  },
+                      "dependsOn":  "TrafficMind: create build directory",
+                      "problemMatcher":  [
+                                             "$gcc"
+                                         ]
+                  },
+                  {
+                      "label":  "TrafficMind: test vehicle",
+                      "type":  "process",
+                      "command":  "${workspaceFolder}/build/test_vehicle.exe",
+                      "options":  {
+                                      "cwd":  "${workspaceFolder}",
+                                      "env":  {
+                                                  "PATH":  "C:\\msys64\\ucrt64\\bin;${env:PATH}"
+                                              }
+                                  },
+                      "dependsOn":  "TrafficMind: build test vehicle",
+                      "problemMatcher":  [
+
+                                         ],
+                      "presentation":  {
+                                           "reveal":  "always",
+                                           "panel":  "dedicated",
+                                           "clear":  true
+                                       }
+                  },
+                  {
+                      "label":  "TrafficMind: build test lane",
+                      "type":  "process",
+                      "command":  "C:/msys64/ucrt64/bin/g++.exe",
+                      "args":  [
+                                   "-std=c++11",
+                                   "-Wall",
+                                   "-Wextra",
+                                   "-Wpedantic",
+                                   "-g",
+                                   "-O0",
+                                   "${workspaceFolder}/tests/TestLane.cpp",
+                                   "${workspaceFolder}/tests/TestHelper.cpp",
+                                   "${workspaceFolder}/engine/Lane.cpp",
+                                   "${workspaceFolder}/dsa/LinkedQueue.cpp",
+                                   "-o",
+                                   "${workspaceFolder}/build/test_lane.exe"
+                               ],
+                      "options":  {
+                                      "cwd":  "${workspaceFolder}",
+                                      "env":  {
+                                                  "PATH":  "C:\\msys64\\ucrt64\\bin;${env:PATH}"
+                                              }
+                                  },
+                      "dependsOn":  "TrafficMind: create build directory",
+                      "problemMatcher":  [
+                                             "$gcc"
+                                         ]
+                  },
+                  {
+                      "label":  "TrafficMind: test lane",
+                      "type":  "process",
+                      "command":  "${workspaceFolder}/build/test_lane.exe",
+                      "options":  {
+                                      "cwd":  "${workspaceFolder}",
+                                      "env":  {
+                                                  "PATH":  "C:\\msys64\\ucrt64\\bin;${env:PATH}"
+                                              }
+                                  },
+                      "dependsOn":  "TrafficMind: build test lane",
+                      "problemMatcher":  [
+
+                                         ],
+                      "presentation":  {
+                                           "reveal":  "always",
+                                           "panel":  "dedicated",
+                                           "clear":  true
+                                       }
+                  },
+                  {
+                      "label":  "TrafficMind: build test signal",
+                      "type":  "process",
+                      "command":  "C:/msys64/ucrt64/bin/g++.exe",
+                      "args":  [
+                                   "-std=c++11",
+                                   "-Wall",
+                                   "-Wextra",
+                                   "-Wpedantic",
+                                   "-g",
+                                   "-O0",
+                                   "${workspaceFolder}/tests/TestSignalController.cpp",
+                                   "${workspaceFolder}/tests/TestHelper.cpp",
+                                   "${workspaceFolder}/engine/SignalController.cpp",
+                                   "-o",
+                                   "${workspaceFolder}/build/test_signal.exe"
+                               ],
+                      "options":  {
+                                      "cwd":  "${workspaceFolder}",
+                                      "env":  {
+                                                  "PATH":  "C:\\msys64\\ucrt64\\bin;${env:PATH}"
+                                              }
+                                  },
+                      "dependsOn":  "TrafficMind: create build directory",
+                      "problemMatcher":  [
+                                             "$gcc"
+                                         ]
+                  },
+                  {
+                      "label":  "TrafficMind: test signal",
+                      "type":  "process",
+                      "command":  "${workspaceFolder}/build/test_signal.exe",
+                      "options":  {
+                                      "cwd":  "${workspaceFolder}",
+                                      "env":  {
+                                                  "PATH":  "C:\\msys64\\ucrt64\\bin;${env:PATH}"
+                                              }
+                                  },
+                      "dependsOn":  "TrafficMind: build test signal",
+                      "problemMatcher":  [
+
+                                         ],
+                      "presentation":  {
+                                           "reveal":  "always",
+                                           "panel":  "dedicated",
+                                           "clear":  true
+                                       }
+                  },
+                  {
+                      "label":  "TrafficMind: build test emergency",
+                      "type":  "process",
+                      "command":  "C:/msys64/ucrt64/bin/g++.exe",
+                      "args":  [
+                                   "-std=c++11",
+                                   "-Wall",
+                                   "-Wextra",
+                                   "-Wpedantic",
+                                   "-g",
+                                   "-O0",
+                                   "${workspaceFolder}/tests/TestEmergencyManager.cpp",
+                                   "${workspaceFolder}/tests/TestHelper.cpp",
+                                   "${workspaceFolder}/engine/EmergencyManager.cpp",
+                                   "${workspaceFolder}/dsa/EmergencyPriorityQueue.cpp",
+                                   "-o",
+                                   "${workspaceFolder}/build/test_emergency.exe"
+                               ],
+                      "options":  {
+                                      "cwd":  "${workspaceFolder}",
+                                      "env":  {
+                                                  "PATH":  "C:\\msys64\\ucrt64\\bin;${env:PATH}"
+                                              }
+                                  },
+                      "dependsOn":  "TrafficMind: create build directory",
+                      "problemMatcher":  [
+                                             "$gcc"
+                                         ]
+                  },
+                  {
+                      "label":  "TrafficMind: test emergency",
+                      "type":  "process",
+                      "command":  "${workspaceFolder}/build/test_emergency.exe",
+                      "options":  {
+                                      "cwd":  "${workspaceFolder}",
+                                      "env":  {
+                                                  "PATH":  "C:\\msys64\\ucrt64\\bin;${env:PATH}"
+                                              }
+                                  },
+                      "dependsOn":  "TrafficMind: build test emergency",
+                      "problemMatcher":  [
+
+                                         ],
+                      "presentation":  {
+                                           "reveal":  "always",
+                                           "panel":  "dedicated",
+                                           "clear":  true
+                                       }
+                  },
+                  {
+                      "label":  "TrafficMind: build test intersection",
+                      "type":  "process",
+                      "command":  "C:/msys64/ucrt64/bin/g++.exe",
+                      "args":  [
+                                   "-std=c++11",
+                                   "-Wall",
+                                   "-Wextra",
+                                   "-Wpedantic",
+                                   "-g",
+                                   "-O0",
+                                   "${workspaceFolder}/tests/TestIntersection.cpp",
+                                   "${workspaceFolder}/tests/TestHelper.cpp",
+                                   "${workspaceFolder}/engine/EmergencyManager.cpp",
+                                   "${workspaceFolder}/engine/Intersection.cpp",
+                                   "${workspaceFolder}/engine/Lane.cpp",
+                                   "${workspaceFolder}/engine/SignalController.cpp",
+                                   "${workspaceFolder}/engine/TrafficEngine.cpp",
+                                   "${workspaceFolder}/engine/Vehicle.cpp",
+                                   "${workspaceFolder}/dsa/LinkedQueue.cpp",
+                                   "${workspaceFolder}/dsa/EmergencyPriorityQueue.cpp",
+                                   "${workspaceFolder}/dsa/TrafficActionStack.cpp",
+                                   "${workspaceFolder}/dsa/VehicleHashTable.cpp",
+                                   "${workspaceFolder}/dsa/RoadGraph.cpp",
+                                   "-o",
+                                   "${workspaceFolder}/build/test_intersection.exe"
+                               ],
+                      "options":  {
+                                      "cwd":  "${workspaceFolder}",
+                                      "env":  {
+                                                  "PATH":  "C:\\msys64\\ucrt64\\bin;${env:PATH}"
+                                              }
+                                  },
+                      "dependsOn":  "TrafficMind: create build directory",
+                      "problemMatcher":  [
+                                             "$gcc"
+                                         ]
+                  },
+                  {
+                      "label":  "TrafficMind: test intersection",
+                      "type":  "process",
+                      "command":  "${workspaceFolder}/build/test_intersection.exe",
+                      "options":  {
+                                      "cwd":  "${workspaceFolder}",
+                                      "env":  {
+                                                  "PATH":  "C:\\msys64\\ucrt64\\bin;${env:PATH}"
+                                              }
+                                  },
+                      "dependsOn":  "TrafficMind: build test intersection",
+                      "problemMatcher":  [
+
+                                         ],
+                      "presentation":  {
+                                           "reveal":  "always",
+                                           "panel":  "dedicated",
+                                           "clear":  true
+                                       }
+                  },
+                  {
+                      "label":  "TrafficMind: build test engine",
+                      "type":  "process",
+                      "command":  "C:/msys64/ucrt64/bin/g++.exe",
+                      "args":  [
+                                   "-std=c++11",
+                                   "-Wall",
+                                   "-Wextra",
+                                   "-Wpedantic",
+                                   "-g",
+                                   "-O0",
+                                   "${workspaceFolder}/tests/TestTrafficEngine.cpp",
+                                   "${workspaceFolder}/tests/TestHelper.cpp",
+                                   "${workspaceFolder}/engine/EmergencyManager.cpp",
+                                   "${workspaceFolder}/engine/Intersection.cpp",
+                                   "${workspaceFolder}/engine/Lane.cpp",
+                                   "${workspaceFolder}/engine/SignalController.cpp",
+                                   "${workspaceFolder}/engine/TrafficEngine.cpp",
+                                   "${workspaceFolder}/engine/Vehicle.cpp",
+                                   "${workspaceFolder}/dsa/LinkedQueue.cpp",
+                                   "${workspaceFolder}/dsa/EmergencyPriorityQueue.cpp",
+                                   "${workspaceFolder}/dsa/TrafficActionStack.cpp",
+                                   "${workspaceFolder}/dsa/VehicleHashTable.cpp",
+                                   "${workspaceFolder}/dsa/RoadGraph.cpp",
+                                   "-o",
+                                   "${workspaceFolder}/build/test_engine.exe"
+                               ],
+                      "options":  {
+                                      "cwd":  "${workspaceFolder}",
+                                      "env":  {
+                                                  "PATH":  "C:\\msys64\\ucrt64\\bin;${env:PATH}"
+                                              }
+                                  },
+                      "dependsOn":  "TrafficMind: create build directory",
+                      "problemMatcher":  [
+                                             "$gcc"
+                                         ]
+                  },
+                  {
+                      "label":  "TrafficMind: test engine",
+                      "type":  "process",
+                      "command":  "${workspaceFolder}/build/test_engine.exe",
+                      "options":  {
+                                      "cwd":  "${workspaceFolder}",
+                                      "env":  {
+                                                  "PATH":  "C:\\msys64\\ucrt64\\bin;${env:PATH}"
+                                              }
+                                  },
+                      "dependsOn":  "TrafficMind: build test engine",
+                      "problemMatcher":  [
+
+                                         ],
+                      "presentation":  {
+                                           "reveal":  "always",
+                                           "panel":  "dedicated",
+                                           "clear":  true
+                                       }
+                  },
+                  {
+                      "label":  "TrafficMind: build test integration",
+                      "type":  "process",
+                      "command":  "C:/msys64/ucrt64/bin/g++.exe",
+                      "args":  [
+                                   "-std=c++11",
+                                   "-Wall",
+                                   "-Wextra",
+                                   "-Wpedantic",
+                                   "-g",
+                                   "-O0",
+                                   "${workspaceFolder}/tests/TestTrafficIntegration.cpp",
+                                   "${workspaceFolder}/tests/TestHelper.cpp",
+                                   "${workspaceFolder}/engine/EmergencyManager.cpp",
+                                   "${workspaceFolder}/engine/Intersection.cpp",
+                                   "${workspaceFolder}/engine/Lane.cpp",
+                                   "${workspaceFolder}/engine/SignalController.cpp",
+                                   "${workspaceFolder}/engine/TrafficEngine.cpp",
+                                   "${workspaceFolder}/engine/Vehicle.cpp",
+                                   "${workspaceFolder}/dsa/LinkedQueue.cpp",
+                                   "${workspaceFolder}/dsa/EmergencyPriorityQueue.cpp",
+                                   "${workspaceFolder}/dsa/TrafficActionStack.cpp",
+                                   "${workspaceFolder}/dsa/VehicleHashTable.cpp",
+                                   "${workspaceFolder}/dsa/RoadGraph.cpp",
+                                   "-o",
+                                   "${workspaceFolder}/build/test_integration.exe"
+                               ],
+                      "options":  {
+                                      "cwd":  "${workspaceFolder}",
+                                      "env":  {
+                                                  "PATH":  "C:\\msys64\\ucrt64\\bin;${env:PATH}"
+                                              }
+                                  },
+                      "dependsOn":  "TrafficMind: create build directory",
+                      "problemMatcher":  [
+                                             "$gcc"
+                                         ]
+                  },
+                  {
+                      "label":  "TrafficMind: test integration",
+                      "type":  "process",
+                      "command":  "${workspaceFolder}/build/test_integration.exe",
+                      "options":  {
+                                      "cwd":  "${workspaceFolder}",
+                                      "env":  {
+                                                  "PATH":  "C:\\msys64\\ucrt64\\bin;${env:PATH}"
+                                              }
+                                  },
+                      "dependsOn":  "TrafficMind: build test integration",
+                      "problemMatcher":  [
+
+                                         ],
+                      "presentation":  {
+                                           "reveal":  "always",
+                                           "panel":  "dedicated",
+                                           "clear":  true
+                                       }
+                  },
+                  {
+                      "label":  "TrafficMind: build tests Module 1",
+                      "type":  "process",
+                      "command":  "C:/msys64/ucrt64/bin/g++.exe",
+                      "args":  [
+                                   "-std=c++11",
+                                   "-Wall",
+                                   "-Wextra",
+                                   "-Wpedantic",
+                                   "-g",
+                                   "-O0",
+                                   "-DTRAFFICMIND_ALL_TESTS",
+                                   "${workspaceFolder}/tests/TestAll.cpp",
+                                   "${workspaceFolder}/tests/TestLinkedQueue.cpp",
+                                   "${workspaceFolder}/tests/TestPriorityQueue.cpp",
+                                   "${workspaceFolder}/tests/TestStack.cpp",
+                                   "${workspaceFolder}/tests/TestHashTable.cpp",
+                                   "${workspaceFolder}/tests/TestGraph.cpp",
+                                   "${workspaceFolder}/tests/TestHelper.cpp",
+                                   "${workspaceFolder}/dsa/LinkedQueue.cpp",
+                                   "${workspaceFolder}/dsa/EmergencyPriorityQueue.cpp",
+                                   "${workspaceFolder}/dsa/TrafficActionStack.cpp",
+                                   "${workspaceFolder}/dsa/VehicleHashTable.cpp",
+                                   "${workspaceFolder}/dsa/RoadGraph.cpp",
+                                   "-o",
+                                   "${workspaceFolder}/build/test_all.exe"
+                               ],
+                      "options":  {
+                                      "cwd":  "${workspaceFolder}",
+                                      "env":  {
+                                                  "PATH":  "C:\\msys64\\ucrt64\\bin;${env:PATH}"
+                                              }
+                                  },
+                      "dependsOn":  "TrafficMind: create build directory",
+                      "problemMatcher":  [
+                                             "$gcc"
+                                         ]
+                  },
+                  {
+                      "label":  "TrafficMind: test Module 1",
+                      "type":  "process",
+                      "command":  "${workspaceFolder}/build/test_all.exe",
+                      "options":  {
+                                      "cwd":  "${workspaceFolder}",
+                                      "env":  {
+                                                  "PATH":  "C:\\msys64\\ucrt64\\bin;${env:PATH}"
+                                              }
+                                  },
+                      "dependsOn":  "TrafficMind: build tests Module 1",
+                      "problemMatcher":  [
+
+                                         ],
+                      "presentation":  {
+                                           "reveal":  "always",
+                                           "panel":  "dedicated",
+                                           "clear":  true
+                                       }
+                  },
+                  {
+                      "label":  "TrafficMind: build tests Module 2",
+                      "type":  "process",
+                      "command":  "C:/msys64/ucrt64/bin/g++.exe",
+                      "args":  [
+                                   "-std=c++11",
+                                   "-Wall",
+                                   "-Wextra",
+                                   "-Wpedantic",
+                                   "-g",
+                                   "-O0",
+                                   "-DTRAFFICMIND_ENGINE_TESTS",
+                                   "${workspaceFolder}/tests/TestEngineAll.cpp",
+                                   "${workspaceFolder}/tests/TestVehicle.cpp",
+                                   "${workspaceFolder}/tests/TestLane.cpp",
+                                   "${workspaceFolder}/tests/TestIntersection.cpp",
+                                   "${workspaceFolder}/tests/TestSignalController.cpp",
+                                   "${workspaceFolder}/tests/TestEmergencyManager.cpp",
+                                   "${workspaceFolder}/tests/TestTrafficEngine.cpp",
+                                   "${workspaceFolder}/tests/TestTrafficIntegration.cpp",
+                                   "${workspaceFolder}/tests/TestHelper.cpp",
+                                   "${workspaceFolder}/engine/EmergencyManager.cpp",
+                                   "${workspaceFolder}/engine/Intersection.cpp",
+                                   "${workspaceFolder}/engine/Lane.cpp",
+                                   "${workspaceFolder}/engine/SignalController.cpp",
+                                   "${workspaceFolder}/engine/TrafficEngine.cpp",
+                                   "${workspaceFolder}/engine/Vehicle.cpp",
+                                   "${workspaceFolder}/dsa/LinkedQueue.cpp",
+                                   "${workspaceFolder}/dsa/EmergencyPriorityQueue.cpp",
+                                   "${workspaceFolder}/dsa/TrafficActionStack.cpp",
+                                   "${workspaceFolder}/dsa/VehicleHashTable.cpp",
+                                   "${workspaceFolder}/dsa/RoadGraph.cpp",
+                                   "-o",
+                                   "${workspaceFolder}/build/test_engine_all.exe"
+                               ],
+                      "options":  {
+                                      "cwd":  "${workspaceFolder}",
+                                      "env":  {
+                                                  "PATH":  "C:\\msys64\\ucrt64\\bin;${env:PATH}"
+                                              }
+                                  },
+                      "dependsOn":  "TrafficMind: create build directory",
+                      "problemMatcher":  [
+                                             "$gcc"
+                                         ]
+                  },
+                  {
+                      "label":  "TrafficMind: test Module 2",
+                      "type":  "process",
+                      "command":  "${workspaceFolder}/build/test_engine_all.exe",
+                      "options":  {
+                                      "cwd":  "${workspaceFolder}",
+                                      "env":  {
+                                                  "PATH":  "C:\\msys64\\ucrt64\\bin;${env:PATH}"
+                                              }
+                                  },
+                      "dependsOn":  "TrafficMind: build tests Module 2",
+                      "problemMatcher":  [
+
+                                         ],
+                      "presentation":  {
+                                           "reveal":  "always",
+                                           "panel":  "dedicated",
+                                           "clear":  true
+                                       }
+                  }
+              ]
+}

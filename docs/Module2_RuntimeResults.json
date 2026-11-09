@@ -1,0 +1,148 @@
+[
+  {
+    "target": "test_vehicle",
+    "status": "LAUNCH_BLOCKED",
+    "exitCode": null,
+    "output": [
+      "Program 'test_vehicle.exe' failed to run: An Application Control policy has blocked this fileAt line:70 char:26\r\n+         $programOutput = & \"./build/$programName.exe\" 2>&1\r\n+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~."
+    ]
+  },
+  {
+    "target": "test_lane",
+    "status": "LAUNCH_BLOCKED",
+    "exitCode": null,
+    "output": [
+      "Program 'test_lane.exe' failed to run: An Application Control policy has blocked this fileAt line:70 char:26\r\n+         $programOutput = & \"./build/$programName.exe\" 2>&1\r\n+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~."
+    ]
+  },
+  {
+    "target": "test_signal",
+    "status": "LAUNCH_BLOCKED",
+    "exitCode": null,
+    "output": [
+      "Program 'test_signal.exe' failed to run: An Application Control policy has blocked this fileAt line:70 char:26\r\n+         $programOutput = & \"./build/$programName.exe\" 2>&1\r\n+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~."
+    ]
+  },
+  {
+    "target": "test_emergency",
+    "status": "LAUNCH_BLOCKED",
+    "exitCode": null,
+    "output": [
+      "Program 'test_emergency.exe' failed to run: An Application Control policy has blocked this fileAt line:70 char:26\r\n+         $programOutput = & \"./build/$programName.exe\" 2>&1\r\n+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~."
+    ]
+  },
+  {
+    "target": "test_intersection",
+    "status": "LAUNCH_BLOCKED",
+    "exitCode": null,
+    "output": [
+      "Program 'test_intersection.exe' failed to run: An Application Control policy has blocked this fileAt line:70 char:26\r\n+         $programOutput = & \"./build/$programName.exe\" 2>&1\r\n+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~."
+    ]
+  },
+  {
+    "target": "test_engine",
+    "status": "LAUNCH_BLOCKED",
+    "exitCode": null,
+    "output": [
+      "Program 'test_engine.exe' failed to run: An Application Control policy has blocked this fileAt line:70 char:26\r\n+         $programOutput = & \"./build/$programName.exe\" 2>&1\r\n+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~."
+    ]
+  },
+  {
+    "target": "test_integration",
+    "status": "PASS",
+    "exitCode": 0,
+    "output": [
+      "PASS: one request registered despite repeated generation scans",
+      "PASS: normal vehicle ahead of ambulance departs first",
+      "PASS: ambulance tracked active while FIFO traffic clears",
+      "PASS: second FIFO vehicle also stays ahead of ambulance",
+      "PASS: ambulance departs and releases priority",
+      "PASS: normal scheduling restored through yellow",
+      "PASS: all trips including ambulance reach destinations",
+      "PASS: new emergency cannot switch directly between green movements",
+      "PASS: preemption second yellow tick",
+      "PASS: preemption all-red tick",
+      "PASS: preemption grants passage after clearance",
+      "PASS: ambulance before fire truck pending priority",
+      "PASS: fire truck eventually served after ambulance",
+      "PASS: emergency re-registers at intermediate intersection without stale tickets",
+      "PASS: heavy queue receives capped adaptive green",
+      "PASS: remaining queued vehicles update authoritative waiting records",
+      "PASS: 24 mixed vehicles conserve state at every tick across four intersections",
+      "PASS: identical scripts reproduce final records and action counts",
+      "Results: 18 passed, 0 failed"
+    ]
+  },
+  {
+    "target": "test_engine_all",
+    "status": "LAUNCH_BLOCKED",
+    "exitCode": null,
+    "output": [
+      "Program 'test_engine_all.exe' failed to run: An Application Control policy has blocked this fileAt line:70 char:26\r\n+         $programOutput = & \"./build/$programName.exe\" 2>&1\r\n+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~."
+    ]
+  },
+  {
+    "target": "test_all",
+    "status": "LAUNCH_BLOCKED",
+    "exitCode": null,
+    "output": [
+      "Program 'test_all.exe' failed to run: An Application Control policy has blocked this fileAt line:70 char:26\r\n+         $programOutput = & \"./build/$programName.exe\" 2>&1\r\n+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~."
+    ]
+  },
+  {
+    "target": "trafficmind --simulation",
+    "status": "LAUNCH_BLOCKED",
+    "exitCode": null,
+    "output": [
+      "Program 'trafficmind.exe' failed to run: An Application Control policy has blocked this fileAt line:84 char:26\r\n+         $programOutput = & ./build/trafficmind.exe $demoArgument 2>&1\r\n+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~."
+    ]
+  },
+  {
+    "target": "trafficmind --all",
+    "status": "LAUNCH_BLOCKED",
+    "exitCode": null,
+    "output": [
+      "Program 'trafficmind.exe' failed to run: An Application Control policy has blocked this fileAt line:84 char:26\r\n+         $programOutput = & ./build/trafficmind.exe $demoArgument 2>&1\r\n+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~."
+    ]
+  },
+  {
+    "target": "test_queue",
+    "status": "LAUNCH_BLOCKED",
+    "exitCode": null,
+    "output": [
+      "Program 'test_queue.exe' failed to run: An Application Control policy has blocked this fileAt line:21 char:26\r\n+         $programOutput = & \"./build/$($definition.name).exe\" 2>&1\r\n+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~."
+    ]
+  },
+  {
+    "target": "test_heap",
+    "status": "LAUNCH_BLOCKED",
+    "exitCode": null,
+    "output": [
+      "Program 'test_heap.exe' failed to run: An Application Control policy has blocked this fileAt line:21 char:26\r\n+         $programOutput = & \"./build/$($definition.name).exe\" 2>&1\r\n+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~."
+    ]
+  },
+  {
+    "target": "test_stack",
+    "status": "LAUNCH_BLOCKED",
+    "exitCode": null,
+    "output": [
+      "Program 'test_stack.exe' failed to run: An Application Control policy has blocked this fileAt line:21 char:26\r\n+         $programOutput = & \"./build/$($definition.name).exe\" 2>&1\r\n+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~."
+    ]
+  },
+  {
+    "target": "test_hash",
+    "status": "LAUNCH_BLOCKED",
+    "exitCode": null,
+    "output": [
+      "Program 'test_hash.exe' failed to run: An Application Control policy has blocked this fileAt line:21 char:26\r\n+         $programOutput = & \"./build/$($definition.name).exe\" 2>&1\r\n+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~."
+    ]
+  },
+  {
+    "target": "test_graph",
+    "status": "LAUNCH_BLOCKED",
+    "exitCode": null,
+    "output": [
+      "Program 'test_graph.exe' failed to run: An Application Control policy has blocked this fileAt line:21 char:26\r\n+         $programOutput = & \"./build/$($definition.name).exe\" 2>&1\r\n+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~."
+    ]
+  }
+]

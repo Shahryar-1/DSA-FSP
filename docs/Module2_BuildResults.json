@@ -1,0 +1,77 @@
+[
+  {
+    "target": "TrafficMind: build",
+    "exitCode": 0,
+    "output": []
+  },
+  {
+    "target": "TrafficMind: build test vehicle",
+    "exitCode": 0,
+    "output": []
+  },
+  {
+    "target": "TrafficMind: build test lane",
+    "exitCode": 0,
+    "output": []
+  },
+  {
+    "target": "TrafficMind: build test signal",
+    "exitCode": 0,
+    "output": []
+  },
+  {
+    "target": "TrafficMind: build test emergency",
+    "exitCode": 0,
+    "output": []
+  },
+  {
+    "target": "TrafficMind: build test intersection",
+    "exitCode": 0,
+    "output": []
+  },
+  {
+    "target": "TrafficMind: build test engine",
+    "exitCode": 0,
+    "output": []
+  },
+  {
+    "target": "TrafficMind: build test integration",
+    "exitCode": 0,
+    "output": []
+  },
+  {
+    "target": "TrafficMind: build tests Module 1",
+    "exitCode": 0,
+    "output": []
+  },
+  {
+    "target": "TrafficMind: build tests Module 2",
+    "exitCode": 0,
+    "output": []
+  },
+  {
+    "target": "test_queue",
+    "exitCode": 0,
+    "output": []
+  },
+  {
+    "target": "test_heap",
+    "exitCode": 0,
+    "output": []
+  },
+  {
+    "target": "test_stack",
+    "exitCode": 0,
+    "output": []
+  },
+  {
+    "target": "test_hash",
+    "exitCode": 0,
+    "output": []
+  },
+  {
+    "target": "test_graph",
+    "exitCode": 0,
+    "output": []
+  }
+]
