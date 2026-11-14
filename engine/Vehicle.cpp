@@ -1,7 +1,7 @@
 #include "Vehicle.h"
 Vehicle::Vehicle() : id(0), originalStart(-1), routeLength(0), routePosition(0),
     remainingTravel(0), lastArrivalTick(0), lastDepartureTick(-1),
-    lastTravelUpdateTick(-1), status(COMPLETED) {
+    lastTravelUpdateTick(-1), roadArrivalTick(-1), status(COMPLETED) {
     for (int i = 0; i < NETWORK_SIZE; ++i) { route[i] = -1; }
 }
 bool Vehicle::initialize(int vehicleId, int start, int destination, const int* path,
@@ -24,6 +24,7 @@ bool Vehicle::initialize(int vehicleId, int start, int destination, const int* p
     lastArrivalTick = creationTick;
     lastDepartureTick = -1;
     lastTravelUpdateTick = -1;
+    roadArrivalTick = -1;
     status = length == 1 ? COMPLETED : WAITING;
     for (int i = 0; i < length; ++i) { route[i] = path[i]; }
     return true;
@@ -35,6 +36,7 @@ bool Vehicle::beginRoad(int travelTicks, int tick) {
     if (!canDepart(tick) || travelTicks <= 0 || getNextIntersection() == -1) { return false; }
     remainingTravel = travelTicks;
     lastDepartureTick = tick;
+    roadArrivalTick = -1;
     status = TRAVELLING;
     return true;
 }
@@ -42,7 +44,7 @@ bool Vehicle::advanceTravel(int tick) {
     if (status != TRAVELLING || tick <= lastDepartureTick || tick <= lastTravelUpdateTick) { return false; }
     lastTravelUpdateTick = tick;
     --remainingTravel;
-    if (remainingTravel == 0) { status = BLOCKED; }
+    if (remainingTravel == 0) { status = BLOCKED; roadArrivalTick = tick; }
     return true;
 }
 bool Vehicle::acceptArrival(int tick) {
@@ -69,4 +71,5 @@ int Vehicle::getNextIntersection() const {
     return routePosition + 1 < routeLength ? route[routePosition + 1] : -1;
 }
 int Vehicle::getRemainingTravel() const { return remainingTravel; }
+int Vehicle::getRoadArrivalTick() const { return roadArrivalTick; }
 VehicleStatus Vehicle::getStatus() const { return status; }

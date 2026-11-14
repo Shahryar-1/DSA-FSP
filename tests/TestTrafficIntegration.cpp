@@ -2,6 +2,30 @@
 #include "TestHelper.h"
 int testTrafficIntegration() {
     TestResults tests;
+    TrafficEngine ordered(1);
+    int orderId;
+    for (int a = 0; a < 4; ++a) {
+        for (int b = 0; b < 4; ++b) { ordered.removeRoad(a, b); }
+    }
+    ordered.setRoad(0, 1, 1); ordered.setRoad(1, 2, 1);
+    ordered.setRoad(2, 3, 1); ordered.setRoad(2, 0, 100);
+    ordered.generateVehicle(NORMAL, 0, 3, orderId);
+    ordered.generateVehicle(NORMAL, 1, 3, orderId);
+    ordered.generateVehicle(NORMAL, 2, 0, orderId);
+    ordered.stepSimulation(); ordered.generateVehicle(NORMAL, 2, 3, orderId);
+    ordered.runTicks(3);
+    tests.check(ordered.getVehicle(2)->getRoadArrivalTick() == 2
+        && ordered.getVehicle(1)->getRoadArrivalTick() == 4, "road arrival timestamps distinguish earlier higher-ID vehicle");
+    ordered.generateVehicle(NORMAL, 3, 3, orderId); // Unrelated ID must not change admission order.
+    bool orderedValid = true;
+    for (int i = 0; i < 6; ++i) { ordered.stepSimulation(); orderedValid = ordered.validateState() && orderedValid; }
+    int front;
+    tests.check(ordered.getVehicle(2)->getStatus() == WAITING
+        && ordered.getVehicle(1)->getStatus() == BLOCKED
+        && ordered.getIntersection(2)->getLaneTo(3)->peek(front) && front == 2 && orderedValid,
+        "earlier road arrival admitted first despite lower later ID");
+    ordered.runTicks(200);
+    tests.check(ordered.getCompletedCount() == 5 && ordered.validateState(), "arrival-ordered custom network drains without loss");
     TrafficEngine fifo;
     int first, second, ambulance, other;
     fifo.generateVehicle(NORMAL, 0, 2, first);

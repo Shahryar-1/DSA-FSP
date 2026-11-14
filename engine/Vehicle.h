@@ -15,6 +15,7 @@ private:
     int lastArrivalTick;
     int lastDepartureTick;
     int lastTravelUpdateTick;
+    int roadArrivalTick; // First tick at this road end, -1 before reaching it.
     VehicleStatus status;
 public:
     Vehicle();
@@ -32,6 +33,7 @@ public:
     int getCurrentIntersection() const;
     int getNextIntersection() const; // -1 only when no next route entry exists.
     int getRemainingTravel() const;
+    int getRoadArrivalTick() const;
     VehicleStatus getStatus() const;
 };
 #endif

@@ -49,10 +49,10 @@
   "C_Cpp_Runner.useLinkTimeOptimization": false,
   "C_Cpp_Runner.msvcSecureNoWarnings": false,
   "code-runner.executorMap": {
-    "cpp": "& { Set-Location -LiteralPath \"$workspaceRoot\"; $env:PATH = \"C:\\msys64\\ucrt64\\bin;\" + $env:PATH; New-Item -ItemType Directory -Force -Path \"build\" | Out-Null; & \"C:\\msys64\\ucrt64\\bin\\g++.exe\" -std=c++11 -Wall -Wextra -Wpedantic -g -O0 \"main.cpp\" \"demo/Demonstrations.cpp\" \"demo/TrafficSimulationDemo.cpp\" \"dsa/LinkedQueue.cpp\" \"dsa/EmergencyPriorityQueue.cpp\" \"dsa/TrafficActionStack.cpp\" \"dsa/VehicleHashTable.cpp\" \"dsa/RoadGraph.cpp\" \"engine/EmergencyManager.cpp\" \"engine/Intersection.cpp\" \"engine/Lane.cpp\" \"engine/SignalController.cpp\" \"engine/TrafficEngine.cpp\" \"engine/Vehicle.cpp\" -o \"build/trafficmind.exe\"; if ($LASTEXITCODE -eq 0) { & \".\\build\\trafficmind.exe\" } }"
+    "cpp": "& { Set-Location -LiteralPath \"$workspaceRoot\"; & \"./scripts/Build.ps1\" -Target App -Run }"
   },
   "code-runner.executorMapByFileExtension": {
-    ".cpp": "& { Set-Location -LiteralPath \"$workspaceRoot\"; $env:PATH = \"C:\\msys64\\ucrt64\\bin;\" + $env:PATH; New-Item -ItemType Directory -Force -Path \"build\" | Out-Null; & \"C:\\msys64\\ucrt64\\bin\\g++.exe\" -std=c++11 -Wall -Wextra -Wpedantic -g -O0 \"main.cpp\" \"demo/Demonstrations.cpp\" \"demo/TrafficSimulationDemo.cpp\" \"dsa/LinkedQueue.cpp\" \"dsa/EmergencyPriorityQueue.cpp\" \"dsa/TrafficActionStack.cpp\" \"dsa/VehicleHashTable.cpp\" \"dsa/RoadGraph.cpp\" \"engine/EmergencyManager.cpp\" \"engine/Intersection.cpp\" \"engine/Lane.cpp\" \"engine/SignalController.cpp\" \"engine/TrafficEngine.cpp\" \"engine/Vehicle.cpp\" -o \"build/trafficmind.exe\"; if ($LASTEXITCODE -eq 0) { & \".\\build\\trafficmind.exe\" } }"
+    ".cpp": "& { Set-Location -LiteralPath \"$workspaceRoot\"; & \"./scripts/Build.ps1\" -Target App -Run }"
   },
   "code-runner.runInTerminal": true,
   "code-runner.ignoreSelection": true,
@@ -75,5 +75,6 @@
     "**/.vscode/**",
     "**/tests",
     "**/tests/**"
-  ]
+  ],
+  "C_Cpp.default.compilerPath": "C:/msys64/ucrt64/bin/g++.exe"
 }

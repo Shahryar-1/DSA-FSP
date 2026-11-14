@@ -21,6 +21,9 @@ bool Lane::addVehicle(int vehicleId) {
 bool Lane::removeVehicle(int& vehicleId) { return vehicles.dequeue(vehicleId); }
 bool Lane::peek(int& vehicleId) const { return vehicles.peek(vehicleId); }
 bool Lane::contains(int vehicleId) const { return vehicles.contains(vehicleId); }
+bool Lane::copyVehicleIds(int* output, int capacity, int& length) const {
+    return vehicles.copyTo(output, capacity, length);
+}
 bool Lane::isEmpty() const { return vehicles.isEmpty(); }
 bool Lane::isFull() const { return getLength() >= capacity; }
 int Lane::getLength() const { return vehicles.getSize(); }

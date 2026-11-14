@@ -97,10 +97,36 @@ bool TrafficEngine::generateVehicle(VehicleType type, int start, int destination
     return true;
 }
 void TrafficEngine::advanceRoadsAndArrivals() {
+    // Update all road timers first, then merge arrivals by road-end time.
     for (int i = 0; i < generated; ++i) {
-        Vehicle& vehicle = vehicles[i];
-        if (vehicle.getStatus() == TRAVELLING) { vehicle.advanceTravel(tick); }
-        if (vehicle.getStatus() != BLOCKED) { continue; }
+        if (vehicles[i].getStatus() == TRAVELLING) { vehicles[i].advanceTravel(tick); }
+    }
+    bool attempted[MAX_SIMULATION_VEHICLES] = {};
+    for (int pass = 0; pass < generated; ++pass) {
+        int selected = -1;
+        for (int i = 0; i < generated; ++i) {
+            if (attempted[i] || vehicles[i].getStatus() != BLOCKED) { continue; }
+            // Ascending ID breaks simultaneous-arrival ties deterministically.
+            if (selected == -1 || vehicles[i].getRoadArrivalTick() < vehicles[selected].getRoadArrivalTick()) {
+                selected = i;
+            }
+        }
+        if (selected == -1) { break; }
+        attempted[selected] = true;
+        Vehicle& vehicle = vehicles[selected];
+        bool earlierOnRoad = false;
+        for (int i = 0; i < generated; ++i) {
+            const Vehicle& other = vehicles[i];
+            if (i == selected || other.getStatus() != BLOCKED
+                || other.getCurrentIntersection() != vehicle.getCurrentIntersection()
+                || other.getNextIntersection() != vehicle.getNextIntersection()) { continue; }
+            if (other.getRoadArrivalTick() < vehicle.getRoadArrivalTick()
+                || (other.getRoadArrivalTick() == vehicle.getRoadArrivalTick() && other.getId() < vehicle.getId())) {
+                earlierOnRoad = true; break;
+            }
+        }
+        // Preserve same-road order even if the later vehicle wants another lane.
+        if (earlierOnRoad) { continue; }
         VehicleData data;
         if (!records.search(vehicle.getId(), data)) { continue; }
         int arrivedAt = vehicle.getNextIntersection();
@@ -271,7 +297,8 @@ bool TrafficEngine::validateState() const {
         } else {
             if (memberships != 0) { return false; }
             if (vehicle.getStatus() == TRAVELLING && vehicle.getRemainingTravel() <= 0) { return false; }
-            if (vehicle.getStatus() == BLOCKED && vehicle.getRemainingTravel() != 0) { return false; }
+            if (vehicle.getStatus() == BLOCKED && (vehicle.getRemainingTravel() != 0
+                || vehicle.getRoadArrivalTick() < 0 || vehicle.getRoadArrivalTick() > tick)) { return false; }
             if (vehicle.getStatus() == COMPLETED && (data.currentIntersectionId != data.destinationIntersectionId
                 || vehicle.getRoutePosition() != vehicle.getRouteLength() - 1)) { return false; }
         }

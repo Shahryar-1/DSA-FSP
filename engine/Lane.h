@@ -19,6 +19,7 @@ public:
     bool removeVehicle(int& vehicleId);
     bool peek(int& vehicleId) const;
     bool contains(int vehicleId) const;
+    bool copyVehicleIds(int* output, int capacity, int& length) const;
     bool isEmpty() const;
     bool isFull() const;
     int getLength() const;

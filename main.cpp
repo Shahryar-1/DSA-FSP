@@ -1,10 +1,21 @@
 #include "demo/Demonstrations.h"
 #include "demo/TrafficSimulationDemo.h"
+#include "backend/ApiServer.h"
 #include <iostream>
 #include <cstring>
 #include <climits>
+#include <exception>
 using namespace std;
 int main(int argc, char* argv[]) {
+    if (argc == 2 && std::strcmp(argv[1], "--server") == 0) {
+        try {
+            ApiServer server;
+            return server.run() ? 0 : 1;
+        } catch (const std::exception& error) {
+            cerr << "Backend startup failed: " << error.what() << '\n';
+            return 1;
+        }
+    }
     if (argc == 2 && std::strcmp(argv[1], "--all") == 0) {
         demonstrateQueue();
         demonstrateHeap();
@@ -19,8 +30,8 @@ int main(int argc, char* argv[]) {
         demonstrateTrafficSimulation();
         return 0;
     }
-    if (argc != 1) {
-        cerr << "Usage: trafficmind [--all | --simulation]\n";
+    if (argc != 1 && !(argc == 2 && std::strcmp(argv[1], "--console") == 0)) {
+        cerr << "Usage: trafficmind [--console | --all | --simulation | --server]\n";
         return 1;
     }
     while (true) {

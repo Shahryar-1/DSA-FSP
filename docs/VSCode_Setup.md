@@ -1,55 +1,30 @@
-# VS Code build, run and debug (Windows PowerShell)
+# VS Code build, run and debug
 
-Open the entire Traffic-Mind folder in VS Code. The existing C/C++ and Code Runner extensions are used; there is no new build-system dependency.
+Open the inner DSA-FSP-main folder containing main.cpp.
 
-## Build and run
+## Build and console
 
-1. Save all files (Ctrl+K, S).
-2. Ctrl+Shift+B runs TrafficMind: build. It creates build/ if necessary and compiles all 14 application sources with UCRT64 g++, C++11, -g, -O0 and compiler warnings.
-3. Terminal > Run Task > TrafficMind: build and run opens the interactive menu after a successful build. Enter choices in its terminal.
-4. Options 1..6 preserve the Module 1 demonstrations. Option 7 runs the three Module 2 scenarios. Option 0 exits.
-5. Terminal > Run Task > TrafficMind: build and run all demos runs the application with --all. For Module 2 alone, run ./build/trafficmind.exe --simulation after building.
+- Ctrl+Shift+B runs TrafficMind: build, now delegating to scripts/Build.ps1.
+- Ctrl+Alt+N uses the same script with -Run, builds the complete application and opens the console menu. Selecting a test source does not change the application build.
+- TrafficMind: server builds and runs --server. All original console demonstrations remain available.
+- All builds retain C++11, -Wall, -Wextra, -Wpedantic, -g and -O0. Application output is build/trafficmind.exe; tests are separate executables.
 
-The executable remains build/trafficmind.exe. Application sources are main.cpp, both demo implementation files, all five dsa implementation files, and the six engine implementation files. No tests are linked into the application. Task source paths were checked against the actual workspace.
+## Compiler selection
 
-The six Module 1 demonstration functions are declared in demo/Demonstrations.h and defined in demo/Demonstrations.cpp, with exactly matching signatures. main.cpp alone cannot link them; the build task supplies all implementations.
+Full-suite and application tasks pass C_Cpp.default.compilerPath from settings.json to Build.ps1. IntelliSense references the same setting. The default is C:/msys64/ucrt64/bin/g++.exe. Independent class-test tasks also use this setting while keeping their minimal source lists.
 
-## Code Runner: Ctrl+Alt+N
+Terminal builds accept -Compiler or TRAFFICMIND_CXX. If neither is supplied, the script tries the known UCRT64 location then g++ on PATH. Code Runner uses that same script selection. For a custom installation, set both the editor compiler setting and TRAFFICMIND_CXX consistently. The script prepends the selected compiler directory to PATH for compilation and -Run. Direct executable launches also need the corresponding runtime directory on PATH.
 
-C++ workspace settings now compile the complete application even if a DSA, engine or test source file is active. They ignore selected fragments, save edited files and run in the integrated terminal so cin works. This shortcut deliberately runs the application, not standalone tests.
+Use -OutputDirectory build/clean for a separate clean build without deleting existing output. -Target accepts App, Module1, Module2, Module3, All, and optional Stress. All covers the application and three suites; Stress is separate.
 
-Close old terminals and create a new terminal after changing settings. The default workspace profile is TrafficMind PowerShell. If settings have not refreshed, use Ctrl+Shift+P > Developer: Reload Window, then press Ctrl+Alt+N from a C++ tab. A custom keyboard binding can override Code Runner's shortcut; check Run Code (code-runner.run) in Keyboard Shortcuts if necessary.
+## Debugging
 
-## Debug: F5
+Only TrafficMind: debug (GDB) and TrafficMind: API server (GDB) remain. Both target the workspace build/trafficmind.exe, use the application preLaunchTask and enable debug symbols. The API profile adds --server.
 
-GDB 17.2 was found at C:/msys64/ucrt64/bin/gdb.exe. The TrafficMind: debug (GDB) profile is first in launch.json; other user-created profiles are retained. It builds the complete application first and targets build/trafficmind.exe. IntelliSense uses the same UCRT64 compiler and C++11.
+On 2026-11-12, gdb.exe was absent from the configured C:/msys64/ucrt64/bin location and PATH. The profiles therefore require installation of a compatible GDB and adjustment of miDebuggerPath if necessary before F5 can work. No debugger was installed or security policy changed by this task. Interactive F5 was not verified; do not confuse successful compilation with working debugger installation.
 
-1. Set a breakpoint with F9, for example in TrafficEngine::stepSimulation or demonstrateTrafficSimulation.
-2. Select TrafficMind: debug (GDB) in Run and Debug.
-3. Press F5, then choose option 7 in the program terminal.
-4. Use F10 to step over, F11 to step into, F5 to continue and Shift+F5 to stop.
-5. To run the simulation scenarios directly under the debugger, change the profile's args from [] to ["--simulation"].
+## Verification
 
-Use this named profile rather than an extension action that builds only the active file. GDB version availability was verified; F5 execution cannot be certified while the operating system blocks the application executable.
+Existing Module 1/2 independent tasks remain, and full-suite tasks now call the shared script. Run ./tests/TestHttp.ps1 separately with port 8080 free. Optional browser tests use tests/BrowserSmokeServer.cjs and the two local test origins; Node is test infrastructure only.
 
-## Independent tests
-
-Terminal > Run Task offers:
-
-- TrafficMind: test vehicle
-- TrafficMind: test lane
-- TrafficMind: test signal
-- TrafficMind: test emergency
-- TrafficMind: test intersection
-- TrafficMind: test engine
-- TrafficMind: test integration
-- TrafficMind: test Module 1
-- TrafficMind: test Module 2
-
-Each run task depends on its own separate build and does not run after a compilation failure. Tests do not contribute additional main functions to the application. Exact PowerShell compiler commands and the meanings of the suite macros are in Module2_TrafficEngine_Explanation.md. Existing Module 1 commands remain in README.md.
-
-## Verification and operating-system restriction
-
-The configured application build and all test builds succeeded without warnings or linker errors. The integration executable ran 18 checks successfully in this session. Other generated executables, including the application, were blocked by Windows Application Control with "An Application Control policy has blocked this file".
-
-This is separate from compiler/linker configuration. No security policy was changed or bypassed. Actual application and F5 operation remain unverified until the applicable machine policy permits execution. See Module2_Verification.md for the full current build/runtime matrix and captured evidence.
+Current results and environment limits are in [Audit_Fixes_2026-11-12.md](Audit_Fixes_2026-11-12.md). Older verification reports describe earlier runs. The latest C++ suites, real HTTP, browser fetch/CORS, stress regression and console demonstrations all passed. Sandbox-denied socket/script execution was verified through approved unsandboxed runs; no Windows security policy was bypassed.

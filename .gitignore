@@ -1,3 +1,7 @@
 build/
 *.exe
 *.o
+frontend/node_modules/
+frontend/dist/
+frontend/.npm-cache/
+frontend/tests/artifacts/

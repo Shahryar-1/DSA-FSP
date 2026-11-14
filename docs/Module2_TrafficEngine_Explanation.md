@@ -99,7 +99,7 @@ Generated -> WAITING -> TRAVELLING -> [BLOCKED at road end]
 
 A vehicle departing at tick t on a weight-3 road retains remainingTravel=3 at the end of t. It has 2 at t+1, 1 at t+2, and reaches the road end at t+3. Decrementing is guarded by departure and last-update ticks. A newly accepted arrival cannot depart until a later tick. Thus a vehicle is not processed twice or allowed to chain road traversals within one tick.
 
-For a blocked intermediate arrival, neither route position nor currentIntersectionId is advanced until the next lane accepts the ID. Arrivals are retried in ID order each tick. Destination completion needs no outgoing lane. Road capacity is not modeled; multiple vehicles may be travelling or blocked on a road.
+For a blocked intermediate arrival, neither route position nor currentIntersectionId is advanced until the next lane accepts the ID. All travel timers update first. Blocked arrivals are then retried by earliest road-arrival tick, with ID breaking ties. A later arrival cannot pass an earlier blocked vehicle on the same directed road, even for a different outgoing lane. Different roads merge by the same deterministic rule. Destination completion needs no outgoing lane. Road capacity is not modeled; multiple vehicles may be travelling or blocked on a road.
 
 ## Lane behavior and waiting statistics
 
@@ -242,7 +242,7 @@ On a toolchain with sanitizer runtimes, add `'-fsanitize=address,undefined' -fno
 - Heap insert/extract: O(log e) amortized insertion and O(log e) extraction, with occasional O(e) array growth.
 - Record lookup/update: expected O(1) under reasonable bucket distribution, worst O(n).
 - Signal update: O(number of outgoing movements), at most 3 here.
-- Each simulation step scans generated metadata and the small fixed network. Expected O(n + V squared), plus heap insertions/extractions; stale heap entries are removed once each. Hash collision worst cases increase scan costs.
+- Each simulation step scans generated metadata and the small fixed network. The arrival-selection scans now cost O(n squared) in the worst case (n <= 128), plus heap insertions/extractions; stale heap entries are removed once each. Hash collision worst cases increase scan costs.
 - validateState is intentionally more expensive: it checks each ID against lane chains; worst O(n squared) plus small network overhead.
 - Vehicle routes occupy O(n*V) fixed metadata storage; graph O(V squared); queue nodes O(waiting vehicles); hash records O(n+B); request heap/tickets O(number of generated movement requests + n); history O(recorded events). Completed records and event history are retained until reset.
 
@@ -255,7 +255,7 @@ LinkedQueue, heap, hash, graph and stack destructors release owned allocations. 
 - No automatic random spawning, real-time timers, threads or advanced dispatching.
 - One globally active emergency; active requests finish before another pending priority is selected. Continuous emergencies may delay ordinary traffic.
 - Graph edits require no generated traffic; there is no mid-trip rerouting.
-- Blocked arrivals retry in ID order and use the next tick's newly available space.
+- Blocked arrivals retry in road-arrival order and use the next tick's newly available space. Same-road head-of-line blocking is intentional.
 - Queued wait excludes blocked-road time. Intersection waiting statistics sum the cumulative trip waiting of vehicles currently queued, rather than historical local delay.
 - No cancellation/removal of generated trips mid-simulation and no persistence. Reset invalidates the meaning of prior IDs/views.
 - Allocation exhaustion is exceptional; no custom recovery. Simulation clock uses int and rejects overflow.
@@ -292,3 +292,4 @@ Module 3 can own one TrafficEngine, call generateVehicle, stepSimulation, runTic
 23. **Why disable copying owning objects?** Shallow pointer copies could double-delete their nodes/arrays.
 24. **Why separate the demonstration from TrafficEngine?** Console presentation must not become part of reusable tick logic.
 25. **What remains for Module 3?** System commands, serialization, backend/API integration and outer simulation controls, without recreating the engine.
+

@@ -36,6 +36,14 @@ bool LinkedQueue::contains(int vehicleId) const {
     return false;
 }
 bool LinkedQueue::isEmpty() const { return size == 0; }
+bool LinkedQueue::copyTo(int* output, int capacity, int& length) const {
+    length = 0;
+    if (capacity < size || capacity < 0 || (size > 0 && output == nullptr)) { return false; }
+    for (const Node* node = front; node != nullptr; node = node->next) {
+        output[length++] = node->vehicleId;
+    }
+    return true;
+}
 int LinkedQueue::getSize() const { return size; }
 void LinkedQueue::clear() {
     int ignored;
