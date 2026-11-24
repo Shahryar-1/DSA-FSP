@@ -1,4 +1,0 @@
-#ifndef TRAFFICMIND_TRAFFIC_SIMULATION_DEMO_H
-#define TRAFFICMIND_TRAFFIC_SIMULATION_DEMO_H
-void demonstrateTrafficSimulation();
-#endif
