@@ -1,0 +1,19 @@
+# Compiled files
+/build/
+*.exe
+*.o
+*.obj
+
+# Generated console exports and test output
+/output/
+
+# Local frontend verification artifacts
+/frontend/.qa/
+/frontend/.taste-skill/
+/frontend/QA.md
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
