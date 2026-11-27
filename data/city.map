@@ -1,0 +1,52 @@
+# TrafficMind city map. Coordinates in metres, lengths in metres.
+# N id x y type(J/H/F/P) name   |   R from to length speed_kmh capacity oneway(0/1)
+V 20
+N 0 100 100 J Gate Chowk
+N 1 600 130 J Bus Terminal
+N 2 1100 90 J Clock Tower
+N 3 1600 120 J Main Market
+N 4 2100 100 J Canal Gate
+N 5 80 560 J Railway Station
+N 6 580 540 H Civil Hospital
+N 7 1120 570 J Court Chowk
+N 8 1580 540 F Fire Station
+N 9 2120 560 J University
+N 10 110 1010 J Model Town
+N 11 610 990 P Police HQ
+N 12 1090 1030 J Central Park
+N 13 1620 1000 J Sports Complex
+N 14 2100 1020 J Ring Road East
+N 15 100 1460 J Industrial Area
+N 16 600 1440 H General Hospital
+N 17 1130 1470 J Cargo Terminal
+N 18 1600 1450 F Fire Substation
+N 19 2110 1440 J Ring Road South
+R 0 1 616 50 10 0
+R 1 2 592 50 10 0
+R 2 3 566 50 10 0
+R 3 4 666 50 10 0
+R 5 6 615 60 12 0
+R 6 7 638 60 12 0
+R 7 8 521 60 12 0
+R 8 9 719 60 12 0
+R 10 11 615 40 8 0
+R 11 12 568 40 8 0
+R 12 13 600 40 8 0
+R 13 14 639 40 8 0
+R 15 16 615 50 10 0
+R 16 17 626 50 10 0
+R 17 18 532 50 10 0
+R 18 19 678 50 10 0
+R 0 5 576 50 10 0
+R 5 10 564 50 10 0
+R 1 6 493 40 8 0
+R 6 11 541 40 8 0
+R 11 16 540 40 8 0
+R 2 7 552 60 12 0
+R 12 17 508 60 12 0
+R 3 8 463 40 8 0
+R 8 13 508 40 8 0
+R 13 18 495 40 8 0
+R 4 9 599 50 10 0
+R 9 14 599 50 10 0
+R 12 7 507 60 12 1
