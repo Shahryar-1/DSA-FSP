@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore the recorded TrafficMind road networks, built for a Data Structures and Algorithms course at FAST University.">
+  <meta name="theme-color" content="#F2EBDD">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <title>TrafficMind: smart traffic management simulator</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23F2EBDD'/%3E%3Cpath d='M5 5h22v22H5zM16 5v22M5 16h22' fill='none' stroke='%23121212' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23FFD93B' stroke='%23121212' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/config.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/draw.js" defer></script>
+  <script src="js/player.js" defer></script>
+  <script src="js/legend.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to map</a>
+  <header class="top-bar">
+    <div class="wrap top-bar-inner">
+      <a class="brand" href="#main" aria-label="TrafficMind home">
+        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path d="M5 5h22v22H5zM16 5v22M5 16h22" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="4" fill="#FFD93B" stroke="currentColor" stroke-width="2"/></svg>
+        TrafficMind
+      </a>
+      <span class="milestone">Milestones 2 + 3 · Recorded replay</span>
+    </div>
+  </header>
+
+  <main id="main" class="wrap" tabindex="-1">
+    <section aria-labelledby="map-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">TrafficMind replay viewer</p>
+          <h1 id="map-heading"><span class="headline-blue">Traffic</span> <span class="headline-green">in motion</span></h1>
+        </div>
+        <p class="intro">Follow the traffic. Watch signals respond.<br>See emergency priority in action.</p>
+      </div>
+
+      <div class="toolbar">
+        <div class="scenario-field">
+          <label for="scenario">Scenario</label>
+          <select id="scenario" disabled><option>Loading scenarios…</option></select>
+        </div>
+        <label class="check-label" for="show-names"><input id="show-names" type="checkbox"> Show all node names</label>
+        <button id="pick-map" type="button" class="button secondary">Choose data files</button>
+        <input id="map-file" type="file" accept=".json,.jsonl,application/json,application/x-ndjson" multiple hidden>
+      </div>
+
+      <p id="status" class="status" role="status" aria-live="polite">Loading the recorded maps…</p>
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <div class="viewer-layout">
+        <div class="map-panel">
+          <div class="map-title-row"><h2 id="map-title">Road network</h2><span id="map-mode" class="map-mode">Recorded replay</span></div>
+          <div id="canvas-wrap" class="canvas-wrap">
+            <canvas id="map-canvas" role="img" aria-label="Road network. Choose a scenario or a local map file." aria-describedby="map-note">The map's intersections are also listed in the map details.</canvas>
+            <p id="empty-map" class="empty-map">Choose a map to display its road network.</p>
+            <div id="map-tooltip" class="map-tooltip" role="tooltip" hidden></div>
+          </div>
+
+          <div id="legend" class="legend" aria-label="Map legend"></div>
+          <p id="map-note" class="map-note">Space: play / pause. Left / right: step a frame. Hover or tap the map for details. Blue marks emergency vehicles and priority.</p>
+        </div>
+
+        <aside class="map-details" aria-labelledby="details-heading">
+          <fieldset id="playback" class="playback" disabled>
+            <legend class="sr-only">Replay controls</legend>
+            <div class="transport">
+              <button id="step-back" type="button" aria-label="Step back one saved frame" title="Previous saved frame (left arrow)">Previous</button>
+              <button id="play" class="button" type="button" aria-pressed="false">Play</button>
+              <button id="step-forward" type="button" aria-label="Step forward one saved frame" title="Next saved frame (right arrow)">Next</button>
+              <div class="time-readout"><output id="clock">00:00:00</output><span id="tick">Tick 0</span></div>
+            </div>
+            <div class="speed-row"><span id="speed-label">Speed</span><div id="speeds" role="group" aria-labelledby="speed-label">
+              <button type="button" data-speed="1" aria-pressed="false">1×</button>
+              <button type="button" data-speed="5" aria-pressed="false">5×</button>
+              <button type="button" data-speed="10" aria-pressed="true">10×</button>
+              <button type="button" data-speed="20" aria-pressed="false">20×</button>
+              <button type="button" data-speed="50" aria-pressed="false">50×</button>
+            </div><span class="speed-unit">simulated seconds / second</span></div>
+            <label class="timeline-label" for="timeline">Timeline <span id="duration"></span></label>
+            <input id="timeline" type="range" min="0" max="1" step="0.1" value="0">
+            <div id="markers" class="markers" aria-hidden="true"></div>
+            <div class="event-jump"><label for="event-jump">Jump to event</label><select id="event-jump" disabled><option value="">Indexing events…</option></select></div>
+          </fieldset>
+          <div class="replay-help">
+            <h2>Try the priority corridor</h2>
+            <p>Choose <strong>Emergency, priority on</strong>, then use <strong>Jump to event</strong> to find the first emergency vehicle.</p>
+            <p>Blue lamps and a dotted blue lane show its priority route. Crossing traffic waits.</p>
+          </div>
+          <h2 id="details-heading">Map details</h2>
+          <dl class="map-counts">
+            <div><dt>Intersections</dt><dd id="node-count">—</dd></div>
+            <div><dt>Directed roads</dt><dd id="road-count">—</dd></div>
+            <div><dt>Two-way streets</dt><dd id="two-way-count">—</dd></div>
+            <div><dt>One-way streets</dt><dd id="one-way-count">—</dd></div>
+          </dl>
+          <div class="facility-key">
+            <h3>On the map</h3>
+            <ul>
+              <li><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><path d="M14 20h12M20 14v12"/></svg>Hospital</li>
+              <li><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><path class="solid" d="M20 12l8 14H12z"/></svg>Fire station</li>
+              <li><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><path class="solid" d="M20 11l9 9-9 9-9-9z"/></svg>Police station</li>
+              <li><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/></svg>Junction</li>
+            </ul>
+          </div>
+          <details class="node-directory">
+            <summary>Read intersection names</summary>
+            <ul id="node-list"></ul>
+          </details>
+        </aside>
+      </div>
+    </section>
+    <noscript><p class="error">Enable JavaScript to draw the map. All scripts and data are included locally.</p></noscript>
+  </main>
+  <footer class="wrap"><p id="course-line"></p><p>Built with C++ and plain JavaScript.</p></footer>
+</body>
+</html>
+
