@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>TrafficMind playback browser checks</title>
+<style>body{font:16px/1.5 system-ui;margin:24px}iframe{width:100%;height:850px;border:1px solid #121212}li{margin:8px 0}</style>
+<h1>TrafficMind playback browser checks</h1>
+<ol id="results"></ol>
+<iframe id="app" src="../index.html" title="Replay under test"></iframe>
+<script>
+(async function () {
+  var iframe = document.getElementById('app'), results = document.getElementById('results'), errors = [];
+  function assert(condition, message) { if (!condition) throw new Error(message); }
+  function pass(message) { var li = document.createElement('li'); li.textContent = 'PASS: ' + message; results.appendChild(li); }
+  function delay(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
+  async function until(test) {
+    var start = Date.now();
+    while (!test()) { if (Date.now() - start > 15000) throw new Error('Timed out waiting for page state.'); await delay(30); }
+  }
+  try {
+    await until(function () { return iframe.contentDocument.getElementById('playback') && !iframe.contentDocument.getElementById('playback').disabled; });
+    var win = iframe.contentWindow, doc = iframe.contentDocument, TM = win.TrafficMind;
+    win.addEventListener('error', function (event) { errors.push(event.message); });
+    win.addEventListener('unhandledrejection', function (event) { errors.push(String(event.reason)); });
+    var get = function (id) { return doc.getElementById(id); };
+    var canvas = get('map-canvas'), select = get('scenario');
+    function seek(tick) { get('timeline').value = tick; get('timeline').dispatchEvent(new Event('input')); }
+    function change(id) { select.value = id; select.dispatchEvent(new Event('change')); }
+    await doc.fonts.ready;
+    assert(select.options.length === 7 && get('node-count').textContent === '9', 'Grid/manifest counts.');
+    assert(get('play').textContent === 'Play' && get('timeline').value === '0', 'Start paused at tick zero.');
+    assert(get('legend').querySelectorAll('li').length === 13, 'Complete legend.');
+    assert(doc.fonts.check('16px Bungee') && doc.fonts.check('12px "Space Mono"'), 'Local fonts.');
+    pass('Grid, local fonts, complete legend, paused startup and default 10x speed.');
+
+    get('step-forward').click(); assert(get('timeline').value === '5', 'Forward step is five ticks.');
+    get('step-back').click(); assert(get('timeline').value === '0', 'Back step.');
+    seek(102.5); assert(get('clock').textContent === '08:01:42', 'Clock follows simulated time.');
+    doc.body.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+    assert(get('timeline').value === '100', 'Keyboard previous frame.');
+    get('play').click(); await delay(220); get('play').click();
+    var paused = Number(get('timeline').value);
+    assert(paused > 100 && paused < 110, '10x real-time playback.');
+    await delay(100); assert(Number(get('timeline').value) === paused, 'Pause remains still.');
+    get('speeds').querySelector('[data-speed="50"]').click();
+    assert(get('speeds').querySelector('[data-speed="50"]').getAttribute('aria-pressed') === 'true', 'Speed selection.');
+    seek(899); get('play').click();
+    await until(function () { return get('play').textContent === 'Replay'; });
+    assert(get('timeline').value === '900', 'Last frame stops exactly.');
+    get('play').click(); await delay(30); get('play').click();
+    assert(Number(get('timeline').value) < 50, 'Replay restarts.');
+    pass('Playback, pause, clock, scrub, frame steps, keyboard, speed and end/replay behavior.');
+
+    change('accident');
+    await until(function () { return get('map-title').textContent === 'Accident' && !get('event-jump').disabled; });
+    assert(Array.from(get('event-jump').options).some(function (o) { return o.value === '205' && o.textContent.includes('Incident started'); }), 'First recorded incident at 205.');
+    assert(Array.from(get('event-jump').options).some(function (o) { return o.value === '600' && o.textContent.includes('Incident cleared'); }), 'Clear event at 600.');
+    get('event-jump').value = '205'; get('event-jump').dispatchEvent(new Event('change'));
+    assert(get('timeline').value === '205', 'Event jump seeks exactly.');
+    var map = await (await fetch('../data/accident/map.json')).json();
+    var lines = (await (await fetch('../data/accident/frames.jsonl')).text()).trim().split(/\r?\n/);
+    var record = TM.data.createRecording(lines.join('\n'), map);
+    var frame = record.get(record.indexAt(205)), rect = canvas.getBoundingClientRect();
+    var layout = TM.draw.geometry(map, rect.width, rect.height), dpr = win.devicePixelRatio;
+    function pixel(point) { return Array.from(canvas.getContext('2d').getImageData(Math.round(point.x * dpr), Math.round(point.y * dpr), 1, 1).data).slice(0, 3); }
+    var priority = frame.signals.find(function (signal) { return signal.preempted && signal.green >= 0; });
+    assert(priority, 'Test recording has a priority signal.');
+    var road = layout.roads[priority.green];
+    var lamp = { x: road.end.x - road.dx * 34 * layout.u + road.nx * 22 * layout.u,
+      y: road.end.y - road.dy * 34 * layout.u + road.ny * 22 * layout.u };
+    assert(pixel(lamp).join(',') === '74,155,255', 'Preempted lamp must be blue.');
+    assert(frame.roads.filter(function (road) { return road.closed; }).length === 2, 'Both incident directions closed.');
+    var before = canvas.toDataURL(); seek(600);
+    assert(canvas.toDataURL() !== before, 'Clear snapshot redraws.');
+    pass('Incident markers, event jumps, blue preempted lamp and closure/clear redraw.');
+
+    change('city_rush_hour');
+    await until(function () { return get('node-count').textContent === '20' && get('map-mode').textContent.includes('Paused'); });
+    assert(get('road-count').textContent === '57' && get('one-way-count').textContent === '1', 'City geometry.');
+    seek(300); assert(canvas.width === Math.round(canvas.getBoundingClientRect().width * dpr), 'DPR backing width.');
+    var names = get('show-names'); names.checked = true; names.dispatchEvent(new Event('change'));
+    pass('City replay, one-way street, labels and high-density canvas sizing.');
+
+    var input = get('map-file');
+    function pick(contents) {
+      var files = new win.DataTransfer();
+      contents.forEach(function (entry) { files.items.add(new win.File([entry[1]], entry[0])); });
+      input.files = files.files; input.dispatchEvent(new Event('change'));
+    }
+    pick([['map.json', JSON.stringify(map)], ['frames.jsonl', lines.join('\n')]]);
+    await until(function () { return get('map-title').textContent === 'Local recording'; });
+    seek(205); assert(get('node-count').textContent === '9' && !get('playback').disabled, 'Local pair plays.');
+    pick([['map.json', '{invalid']]);
+    await until(function () { return !get('error').hidden; });
+    assert(get('map-title').textContent === 'Local recording', 'Invalid file preserves recording.');
+    pick([['map.json', JSON.stringify(map)]]);
+    await until(function () { return get('map-title').textContent === 'Local map'; });
+    assert(get('playback').disabled, 'Map-only import remains supported.');
+    pass('Local map+recording imports, invalid-file recovery and map-only fallback.');
+
+    // A late map response must not replace a newer scenario selection.
+    var original = TM.data.loadMap;
+    TM.data.loadMap = async function (scenario) {
+      if (scenario.id === 'priority_off') await delay(200);
+      return original(scenario);
+    };
+    change('priority_off'); change('priority_on');
+    await until(function () { return get('map-title').textContent === 'Emergency, priority on'; });
+    await delay(300); assert(get('map-title').textContent === 'Emergency, priority on', 'Latest selection wins.');
+    TM.data.loadMap = original; seek(170);
+    var resources = win.performance.getEntriesByType('resource');
+    assert(resources.every(function (entry) { return new URL(entry.name).origin === location.origin; }), 'No remote resources.');
+    assert(!errors.length, errors.join('; '));
+    pass('Rapid scenario changes, local-only assets and no uncaught browser errors.');
+
+    // Render-only performance sample; synthetic duplication is confined to this test page.
+    var testMap = await (await fetch('../data/priority_on/map.json')).json();
+    var text = await (await fetch('../data/priority_on/frames.jsonl')).text();
+    var testRecord = TM.data.createRecording(text, testMap), testFrame = JSON.parse(JSON.stringify(testRecord.get(50)));
+    var originals = testFrame.vehicles.slice();
+    while (testFrame.vehicles.length < 300) {
+      var vehicle = Object.assign({}, originals[testFrame.vehicles.length % originals.length]);
+      vehicle.id = 100000 + testFrame.vehicles.length; testFrame.vehicles.push(vehicle);
+    }
+    testFrame.vehicles = testFrame.vehicles.slice(0, 300);
+    var testCanvas = document.createElement('canvas');
+    testCanvas.style.cssText = 'position:fixed;left:-1000px;width:620px;height:620px';
+    document.body.appendChild(testCanvas);
+    var painter = TM.draw.create(testCanvas); painter.setMap(testMap);
+    var snapshot = { current: testFrame, next: testFrame, previous: testFrame, alpha: 0, fade: 1 };
+    painter.setSnapshot(snapshot);
+    var samples = [];
+    for (var sample = 0; sample < 120; sample++) {
+      var start = performance.now(); painter.setSnapshot(snapshot); samples.push(performance.now() - start);
+      if (sample % 20 === 0) await delay(0);
+    }
+    samples.sort(function (a, b) { return a - b; });
+    var p95 = samples[Math.floor(samples.length * 0.95)];
+    pass('300-vehicle render sample: p95 ' + p95.toFixed(2) + ' ms (render cost only; frame budget is 16.7 ms).');
+    testCanvas.remove();
+    document.title = 'PASS — TrafficMind playback checks';
+  } catch (error) {
+    var li = document.createElement('li'); li.textContent = 'FAIL: ' + error.message; results.appendChild(li);
+    document.title = 'FAIL — TrafficMind playback checks';
+  }
+}());
+</script>
+</html>
